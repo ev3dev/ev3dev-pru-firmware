@@ -10,3 +10,6 @@ dvt/
 /* Other stuff */
 *~
 *.orig
+
+/build/
+/ev3-pru1.fw

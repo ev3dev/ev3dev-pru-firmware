@@ -22,6 +22,18 @@ This repository has a submodule, so to clone...
 
     git clone --recursive https://github.com/ev3dev/ev3dev-pru-firmware
 
+To build the firmware for the EV3, install version 2.2.1 of the
+[PRU compiler](https://www.ti.com/tool/PRU-CGT) and run:
+
+    make PRU_CGT=/path/to/ti-cgt-pru_2.2.1
+
+This creates `ev3-pru1.fw`. The same source always gives the same file. Copy it
+to `ev3/firmware/` in [lego-linux-drivers].
+
+[lego-linux-drivers]: https://github.com/ev3dev/lego-linux-drivers
+
+The other projects need Code Composer Studio.
+
 This requires [TI CSS6](http://processors.wiki.ti.com/index.php/Download_CCS)
 with PRU Compiler Tools 2.1.2 to build. (Use the web installer to install
 the minimum required components.)
