@@ -69,4 +69,7 @@ SECTIONS {
 	.fardata	> PRU_DMEM_0_1, PAGE 1
 
 	.resource_table > PRU_DMEM_0_1, PAGE 1
+
+	/* only in the file, not loaded into the PRU */
+	.version	> PRU_DMEM_0_1, PAGE 1, type = COPY
 }

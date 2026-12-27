@@ -6,6 +6,7 @@
 
 PRU_CGT ?= $(HOME)/bin/ti-cgt-pru_2.2.1
 BUILD ?= build
+VERSION ?= $(shell git describe --tags --match "ev3-pru1-v*" --dirty)
 
 CLPRU := $(PRU_CGT)/bin/clpru
 STRIPPRU := $(PRU_CGT)/bin/strippru
@@ -28,11 +29,19 @@ all: ev3-pru1.fw
 ev3-pru1.fw: $(BUILD)/ev3-pru1.out
 	$(STRIPPRU) --postlink --outfile=$@ $<
 
-$(BUILD)/ev3-pru1.out: $(addprefix $(BUILD)/,main.obj pru_rpmsg.obj pru_virtqueue.obj) ev3-pru1/AM18xx_PRU.cmd
+$(BUILD)/ev3-pru1.out: $(addprefix $(BUILD)/,main.obj version.obj pru_rpmsg.obj pru_virtqueue.obj) ev3-pru1/AM18xx_PRU.cmd
 	$(CLPRU) $(CFLAGS) --run_linker $(LDFLAGS) --map_file=$(@:.out=.map) \
 		--output_file=$@ $^ --library=libc.a
 
 $(BUILD)/main.obj: ev3-pru1/main.c $(HEADERS) | $(BUILD)
+	$(CLPRU) $(CFLAGS) --output_file=$@ $<
+
+# The linker puts this in the file, but it is not loaded into the PRU.
+$(BUILD)/version.asm: FORCE | $(BUILD)
+	@test -n "$(VERSION)" || { echo "error: set VERSION, there is no git tag" >&2; exit 1; }
+	@printf '\t.sect ".version"\n\t.retain\n\t.cstring "%s"\n' "$(VERSION)" > $@
+
+$(BUILD)/version.obj: $(BUILD)/version.asm
 	$(CLPRU) $(CFLAGS) --output_file=$@ $<
 
 $(BUILD)/%.obj: $(RPMSG)/%.c $(HEADERS) | $(BUILD)
@@ -44,4 +53,6 @@ $(BUILD):
 clean:
 	rm -rf $(BUILD) ev3-pru1.fw
 
-.PHONY: all clean
+FORCE:
+
+.PHONY: all clean FORCE

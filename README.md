@@ -30,6 +30,10 @@ To build the firmware for the EV3, install version 2.2.1 of the
 This creates `ev3-pru1.fw`. The same source always gives the same file. Copy it
 to `ev3/firmware/` in [lego-linux-drivers].
 
+The version comes from the git tag. To see it, run:
+
+    readelf -p .version ev3-pru1.fw
+
 [lego-linux-drivers]: https://github.com/ev3dev/lego-linux-drivers
 
 The other projects need Code Composer Studio.
